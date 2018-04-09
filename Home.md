@@ -117,3 +117,10 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 	HttpContext.Current.Response.End();
 }
 ```
+## Onde foi parar o index.aspx?
+
+Contudo, um problema que inseri com a solução HttpApplication é que agora TODA requisição é respondida pelo código do evento BeginRequest. Péssimo, né? Quero ser capaz de responder requisições de maneiras diferentes, dependendo do que o usuário queira fazer. E agora?
+
+HttpContext.Current.Request.Path
+
+Routing
