@@ -41,9 +41,9 @@ Por exemplo quero que os artigos venham de um código C#. Assim:
 ```
 O problema é que se eu mostrar isso no navegador, o código não será executado. Ele será mostrado como um texto puro. Preciso executar esse código! Mas pra isso tenho que colocá-lo dentro de um lugar onde isso possa acontecer. Ou seja, uma classe! Vamos explorar essa idéia.
 
-## A solução dos Web Forms
+## A solução Web Form
 
-Historicamente, a primeira tentativa da Microsoft de criar aplicações Web foi através dos Web Forms, que era, a grosso modo, uma migração do Windows Forms para a Web, com todo aquele modelo de eventos e controles visuais. Como é essa maneira? Olhem aqui. Vou pegar o mesmo arquivo `HTML`, renomeá-lo para a extensão `ASPX`. E vou separar o código HTML do código C# delimitando esse último com os símbolos `<%` e `%>`. E também vou precisar incluir uma tag no início do arquivo indicando que a linguagem a ser executada no servidor é `C#`, assim:
+Historicamente, a primeira tentativa da Microsoft de criar aplicações Web foi através dos Web Forms, que era, a grosso modo, uma migração do Windows Forms para a Web, com todo aquele modelo de eventos e controles visuais. Como é essa maneira? Olhem aqui. Vou pegar o mesmo arquivo `HTML`, renomeá-lo para a extensão `ASPX`. E vou separar o código HTML do código C# delimitando esse último com os símbolos `<%` e `%>`. Por último vou precisar incluir uma tag no início do arquivo indicando que a linguagem a ser executada no servidor é `C#`, assim:
 
 ```html
 <%@ Page Language="C#"%>
@@ -81,12 +81,39 @@ Só que esse tipo de desenvolvimento se mostrou bastante ruim, por que ele estim
 
 O fato era que esse tipo de solução já existia com o ASP, PHP e JSP, por exemplo, e ela havia se mostrado incompleta. Que alternativas existem para esse tipo de desenvolvimento? Uma delas foi usar os tipos definidos no ASP.NET. Como?
 
-## HttpApplication
+## Solução via HttpApplication
 
 Repare o que desejo fazer: a cada chamada do navegador quero responder com a execução de um código, e depois montar o HTML específico. Então existe um fluxo aqui: o navegador faz uma solicitação e o nosso programa responde. E esse ciclo se repete sempre que o usuário quiser nova requisição. Quem é responsável por dar seguimento nesse fluxo?
 
-Mostrei que quem recebe as solicitações do navegador é o IIS Express, que em seguida as repassa para nossa aplicação. Como ele repassa? O ASP.NET na implementação _.NET Framework_ repassa através de **eventos**, da mesma maneira que uma aplicação Windows Forms. Portanto, para tratar uma requisição (e conseguir implementar minha funcionalidade) preciso vincular meu código a algum desses eventos.
+Mostrei que quem recebe as solicitações do navegador é o IIS Express, certo? Em seguida ele as repassa para nossa aplicação. Como? O ASP.NET na implementação _.NET Framework_ as repassa através de **eventos**, da mesma maneira que uma aplicação Windows Forms. Portanto, para tratar uma requisição (e conseguir implementar minha funcionalidade) preciso vincular meu código a algum desses eventos.
 
 Mas quais eventos são esses? E onde vou conseguir capturá-los? A resposta está numa classe do ASP.NET chamada [HttpApplication](https://docs.microsoft.com/dotnet/api/system.web.httpapplication). Essa classe posssui vários eventos que são disparados pelo IIS durante o fluxo de uma requisição. Ótimo, e como pego uma instância dessa classe? No modelo ASP.NET eu tenho que usar um arquivo `Global.asax`, que vai representar nossa aplicação HTTP.
 
-Então adiciono um item no projeto e escolho `Global Application Class` 
+Então adiciono um item no projeto, escolho `Global Application Class` e nomeio com `Global`. Será gerada uma classe chamada `Global` que herda de `HttpApplication`.
+
+O evento que vou escolher é o `BeginRequest`, que acontece quando uma requisição vai começar a ser tratada. O método que vou usar é o `Application_BeginRequest()`. Primeiro vou copiar o código da página ASPX pra cá. E agora, como faço para disponibilizar essa lista no navegador?
+
+Agora é que começamos a aprofundar nosso conhecimento na API do ASP.NET. Porque vou precisar saber as classes que representam o modelo HTTP aqui. E a primeira classe será aquela que representa a resposta HTTP, chamada `HttpResponse`. Onde uma instância dela está disponível? Na requisição! E ela fica disponível como uma propriedade estática de `HttpContext`.
+
+Assim eu escrevo na resposta através de um método `Write()`, passando como argumento a string `artigos`. Mas ainda preciso dizer que já terminei de tratar a requisição, finalizando com o método `End()`. E o código final do método fica desse jeito:
+
+```csharp
+protected void Application_BeginRequest(object sender, EventArgs e)
+{
+	var lista = new List<string>
+	{
+		"Highway to Hell",
+		"If You Want Blood",
+		"TNT",
+		"Thunderstruck",
+	};
+	var artigos = "";
+	foreach (var post in lista)
+	{
+		artigos += $"<li>{post}</li>";
+	}
+	//mas como disponibilizar essa lista no navegador?
+	HttpContext.Current.Response.Write(artigos);
+	HttpContext.Current.Response.End();
+}
+```
