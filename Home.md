@@ -12,7 +12,7 @@ Porém, essa aplicação não faz nada. Queremos inicialmente mostrar uma lista 
 
 Pronto! Mas peraí, toda vez que eu chamar essa aplicação vai apresentar essa lista. Pra que vou aprender C# e ASP.NET se não vou usar esses benefícios? Quero que minhas páginas sejam dinâmicas, ou seja, que mudem seu conteúdo com o tempo sem precisar de intervenção humana.
 
-Por exemplo quero que o HTML venha de um código C#. Assim:
+Por exemplo quero que os artigos venham de um código C#. Assim:
 ```html
 <!DOCTYPE html>
 <html>
