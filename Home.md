@@ -27,9 +27,10 @@ Por exemplo quero que os artigos venham de um código C#. Assim:
         var lista = new List<Post>
         {
             new Post{ Id=1, Titulo="Highway to Hell", Categoria="Músicas"},
-            new Post{ Id=2, Titulo="If You Want Blood", Categoria="Músicas"},
-            new Post{ Id=3, Titulo="TNT", Categoria="Músicas"},
-            new Post{ Id=4, Titulo="The Jack", Categoria="Músicas"},
+            new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+            new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+            new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+            new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
         };
         foreach(var post in lista)
         {
@@ -58,17 +59,18 @@ Historicamente, a primeira tentativa da Microsoft de criar aplicações Web foi 
     <p>Artigos disponíveis</p>
     <ul>
         <%
-        var lista = new List<string>
+        var lista = new List<Post>
         {
-            "Highway to Hell",
-            "If You Want Blood",
-            "TNT",
-            "Thunderstruck",
+            new Post{ Id=1, Titulo="Highway to Hell", Categoria="Músicas"},
+            new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+            new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+            new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+            new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
         };
         var artigos = "";
         foreach(var post in lista)
         {
-            artigos += $"<li>{post}</li>";
+            artigos += $"<li>{post.Titulo} - {post.Categoria}</li>";
         }
         %>
         <%=artigos%>
@@ -77,9 +79,26 @@ Historicamente, a primeira tentativa da Microsoft de criar aplicações Web foi 
 </html>
 ```
 
-Só que esse tipo de desenvolvimento se mostrou bastante ruim, por que ele estimula uma mistura muito promíscua do código HTML com o código C#. E quando uma página ficava mais complicada, isso tornava a manutenção bastante frágil. 
+O problema é que ainda não temos uma classe chamada `Post`. Vamos criá-la:
 
-O fato era que esse tipo de solução já existia com o ASP, PHP e JSP, por exemplo, e ela havia se mostrado incompleta. Que alternativas existem para esse tipo de desenvolvimento? Uma delas foi usar os tipos definidos no ASP.NET. Como?
+```csharp
+public class Post
+{
+	public int Id { get; set; }
+	public string Titulo { get; set; }
+	public string Resumo { get; set; }
+	public string Categoria { get; set; }
+}
+```
+
+Além disso, para que a página `index.aspx` reconheça essa classe é preciso incluir como segunda linha o código abaixo:
+```
+<%@ Import Namespace="Caelum.Fn23.WebAppZerada" %>
+```
+
+Pronto, agora nossa aplicação está executando código dentro de uma página web. Só que esse tipo de desenvolvimento se mostrou bastante ruim, por que ele estimula uma mistura muito promíscua do código HTML com o código C#. E quando uma página ficava mais complicada, isso tornava a manutenção bastante frágil. 
+
+O fato era que esse tipo de solução já existia com o ASP, PHP e JSP, por exemplo, e ela havia se mostrado insuficiente. Que alternativas existem para esse tipo de desenvolvimento? Uma delas foi usar os tipos definidos no ASP.NET. Como?
 
 ## Solução via HttpApplication
 
@@ -117,6 +136,14 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 	HttpContext.Current.Response.End();
 }
 ```
+
+> ### Mas a resposta ficou feia!
+> Pra indicar ao navegador que queremos exibir uma resposta HTML, precisamos envolver a resposta em tags `<html>` e `<ul>`. Isso é feito colocando o código abaixo.
+> HttpContext.Current.Response.Write("<html>");
+> HttpContext.Current.Response.Write("<ul>");
+> HttpContext.Current.Response.Write("</ul>");
+> HttpContext.Current.Response.Write("</html>");
+
 ## Onde foi parar o index.aspx?
 
 Contudo, um problema que inseri com a solução HttpApplication é que agora TODA requisição é respondida pelo código do evento BeginRequest. Péssimo, né? Quero ser capaz de responder requisições de maneiras diferentes, dependendo do que o usuário queira fazer. E agora?
@@ -146,12 +173,13 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 {
 	if (HttpContext.Current.Request.Path == "/")
 	{
-		var lista = new List<string>
+		var lista = new List<Post>
 		{
-			"Highway to Hell",
-			"If You Want Blood",
-			"TNT",
-			"Thunderstruck",
+			new Post{ Id=1, Titulo="Highway to Hell", Categoria="Músicas"},
+                        new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+                        new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+                        new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+                        new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
 		};
 		var artigos = "";
 		foreach (var post in lista)
