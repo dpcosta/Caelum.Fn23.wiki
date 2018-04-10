@@ -147,6 +147,7 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 > ```
 > HttpContext.Current.Response.Write("<html>");
 > HttpContext.Current.Response.Write("<ul>");
+> HttpContext.Current.Response.Write(artigos);
 > HttpContext.Current.Response.Write("</ul>");
 > HttpContext.Current.Response.Write("</html>");
 > ```
