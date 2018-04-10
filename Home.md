@@ -79,21 +79,24 @@ Historicamente, a primeira tentativa da Microsoft de criar aplicações Web foi 
 </html>
 ```
 
-O problema é que ainda não temos uma classe chamada `Post`. Vamos criá-la:
+O problema é que ainda não temos uma classe chamada `Post`. Vamos criá-la dentro de uma pasta chamada `Negocio`. É nessa pasta que vamos colocar todas as classes que representam algum conceito do negócio que queremos solucionar.
 
 ```csharp
-public class Post
+namespace Caelum.Fn23.Blog.Negocio
 {
+    public class Post
+    {
 	public int Id { get; set; }
 	public string Titulo { get; set; }
 	public string Resumo { get; set; }
 	public string Categoria { get; set; }
+    }
 }
 ```
 
 Além disso, para que a página `index.aspx` reconheça essa classe é preciso incluir como segunda linha o código abaixo:
 ```
-<%@ Import Namespace="Caelum.Fn23.WebAppZerada" %>
+<%@ Import Namespace="Caelum.Fn23.Blog.Negocio" %>
 ```
 
 Pronto, agora nossa aplicação está executando código dentro de uma página web. Só que esse tipo de desenvolvimento se mostrou bastante ruim, por que ele estimula uma mistura muito promíscua do código HTML com o código C#. E quando uma página ficava mais complicada, isso tornava a manutenção bastante frágil. 
