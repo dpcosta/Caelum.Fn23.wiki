@@ -121,6 +121,54 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 
 Contudo, um problema que inseri com a solução HttpApplication é que agora TODA requisição é respondida pelo código do evento BeginRequest. Péssimo, né? Quero ser capaz de responder requisições de maneiras diferentes, dependendo do que o usuário queira fazer. E agora?
 
-HttpContext.Current.Request.Path
+Podemos criar uma condição no método `Application_BeginRequest()` para só responder a lista de posts se o endereço não tiver nenhum caminho (por exemplo `/index.aspx`). Onde consigo visualizar o caminho associado à requisição?
 
-Routing
+Já vimos que existe uma classe para representar uma resposta HTTP (`HttpResponse`). A outra parte (a requisição em si) está representada pela classe `HttpRequest` e fica na propriedade `Current.Request`. Dentro da classe HttpRequest existe uma propriedade do tipo string chamada `Path` que contém o valor do caminho solicitado na requisição. Observe que toda requisição possui um endereço (ou URI) vinculado a ela. 
+
+> Por exemplo a URL abaixo...
+>
+>```
+>https://www.alura.com.br/carreira/desenvolvedor-net-erudito
+>```
+>
+>... é identificada através das seguintes partes:
+>
+>* o protocolo utilizado é a parte `https://`
+>* o nome do servidor é `www.alura.com.br`; algumas vezes essa parte também vem com a identificação da porta acessada
+>* o caminho é o que fica após a definição do servidor; no caso `/carreira/desenvolvedor-net-erudito`
+>
+> Portanto, nesse exemplo a propriedade `Current.Request.Path` irá conter o valor `/carreira/desenvolvedor-net-erudito`.
+
+Então vamos usar essa propriedade na condição assim:
+
+```csharp
+protected void Application_BeginRequest(object sender, EventArgs e)
+{
+	if (HttpContext.Current.Request.Path == "/")
+	{
+		var lista = new List<string>
+		{
+			"Highway to Hell",
+			"If You Want Blood",
+			"TNT",
+			"Thunderstruck",
+		};
+		var artigos = "";
+		foreach (var post in lista)
+		{
+			artigos += $"<li>{post}</li>";
+		}
+		//mas como disponibilizar essa lista no navegador?
+		HttpContext.Current.Response.Write(artigos);
+		HttpContext.Current.Response.End();
+	}
+}
+```
+
+Pronto! Desse jeito temos as duas funcionalidades atendidas pela aplicação. Posso até criar uma terceira. Por exemplo vou criar uma página chamada `musicas.aspx` onde vou listar apenas os artigos cujo categoria é música.
+
+Contudo, essa página expõe um problema no meu desenvolvimento. Perceba que agora tenho duas páginas listando artigos, uma delas fazendo um filtro LINQ para pegar só uma parte. Sabemos que código repetido é problemático porque pode gerar impacto quando a aplicação evoluir.
+
+O que fazer? De um lado quero manter a flexibilidade de atender várias funcionalidades diferentes. De outro quero manter meu código único e manutenível.
+
+## Uso de Routing
