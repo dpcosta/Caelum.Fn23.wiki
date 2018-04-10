@@ -203,7 +203,42 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 
 Pronto! Desse jeito temos as duas funcionalidades atendidas pela aplicação. Posso até criar uma terceira. Por exemplo vou criar uma página chamada `musicas.aspx` onde vou listar apenas os artigos cujo categoria é música.
 
-Contudo, essa página expõe um problema no meu desenvolvimento. Perceba que agora tenho duas páginas listando artigos, uma delas fazendo um filtro LINQ para pegar só uma parte. Sabemos que código repetido é problemático porque pode gerar impacto quando a aplicação evoluir.
+```html
+<%@ Page Language="C#"%>
+<%@ Import Namespace="Caelum.Fn23.WebAppZerada.Negocio" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Resenha Cultural - Blog</title>
+</head>
+<body>
+    <h1>Página principal do blog</h1>
+    <p>Artigos disponíveis na categoria Músicas</p>
+    <ul>
+        <%
+        var lista = new List<Post>
+        {
+            new Post{ Id=1, Titulo="Highway to Hell", Categoria="Músicas"},
+            new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+            new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+            new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+            new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
+        };
+        lista = lista.Where(p => p.Categoria == "Músicas").ToList();
+        var artigos = "";
+        foreach(var post in lista)
+        {
+            artigos += $"<li>{post.Titulo} - {post.Categoria}</li>";
+        }
+        %>
+        <%=artigos%>
+    </ul>
+</body>
+</html>
+```
+
+Contudo, essa página expõe mais um problema no desenvolvimento usando Web Forms. Perceba que agora tenho duas páginas com código repetido: estão listando artigos, uma delas fazendo um filtro LINQ para pegar só uma parte. Sabemos que código repetido é problemático porque pode gerar impacto quando a aplicação evoluir.
 
 O que fazer? De um lado quero manter a flexibilidade de atender várias funcionalidades diferentes. De outro quero manter meu código único e manutenível.
 
