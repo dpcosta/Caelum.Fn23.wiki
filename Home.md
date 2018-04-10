@@ -122,12 +122,13 @@ Assim eu escrevo na resposta através de um método `Write()`, passando como arg
 ```csharp
 protected void Application_BeginRequest(object sender, EventArgs e)
 {
-	var lista = new List<string>
+	var lista = new List<Post>
 	{
-		"Highway to Hell",
-		"If You Want Blood",
-		"TNT",
-		"Thunderstruck",
+            new Post{ Id=1, Titulo="Highway to Hell", Categoria="Músicas"},
+            new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+            new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+            new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+            new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
 	};
 	var artigos = "";
 	foreach (var post in lista)
@@ -142,10 +143,13 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 
 > ### Mas a resposta ficou feia!
 > Pra indicar ao navegador que queremos exibir uma resposta HTML, precisamos envolver a resposta em tags `<html>` e `<ul>`. Isso é feito colocando o código abaixo.
+>
+> ```
 > HttpContext.Current.Response.Write("<html>");
 > HttpContext.Current.Response.Write("<ul>");
 > HttpContext.Current.Response.Write("</ul>");
 > HttpContext.Current.Response.Write("</html>");
+> ```
 
 ## Onde foi parar o index.aspx?
 
