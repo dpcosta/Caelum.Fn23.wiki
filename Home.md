@@ -201,45 +201,84 @@ protected void Application_BeginRequest(object sender, EventArgs e)
 }
 ```
 
-Pronto! Desse jeito temos as duas funcionalidades atendidas pela aplicação. Posso até criar uma terceira. Por exemplo vou criar uma página chamada `musicas.aspx` onde vou listar apenas os artigos cujo categoria é música.
+Pronto! Desse jeito temos as duas funcionalidades atendidas pela aplicação. Posso até criar uma terceira. Por exemplo vou criar uma novo item Web Form chamado `musicas.aspx` onde quero listar apenas os artigos cujo categoria é música.
+
+Quando crio esse item eu recebo duas partes:
+
+1. a página aspx onde devo colocar o HTML e o código dinâmico (como já fizemos em index.aspx)
+1. uma classe que herda de `System.Web.UI.Page` com o mesmo nome do item para o que é chamado **code behind**
+
+Opa! Então posso colocar meu código que vai filtrar a lista de artigos por música no _code behind_...
+
+```csharp
+public partial class musicas : System.Web.UI.Page
+{
+	protected List<Post> Posts { get; private set; }
+
+	protected void Page_Load(object sender, EventArgs e)
+	{
+		Posts = new List<Post>
+		{
+			new Post{ Id=1, Titulo="Highway to Hell", Categoria="Músicas"},
+			new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+			new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+			new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+			new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
+		};
+		//imagina que a lista vêm do banco de dados!!
+		Posts = Posts.Where(p => p.Categoria == "Músicas").ToList();
+	}
+}
+```
+...e depois acessar sua propriedade na página aspx.
 
 ```html
-<%@ Page Language="C#"%>
-<%@ Import Namespace="Caelum.Fn23.WebAppZerada.Negocio" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="musicas.aspx.cs" Inherits="Caelum.Fn23.WebAppZerada.musicas" %>
+
 <!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8" />
-    <title>Resenha Cultural - Blog</title>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <title></title>
 </head>
 <body>
-    <h1>Página principal do blog</h1>
-    <p>Artigos disponíveis na categoria Músicas</p>
+    <h1>Blog</h1>
+    <p>Artigos disponíveis na categoria Música</p>
     <ul>
-        <%
-        var lista = new List<Post>
+    <% 
+        foreach (var post in Posts)
         {
-            new Post{ Id=1, Titulo="Highway to Hell", Categoria="Músicas"},
-            new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
-            new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
-            new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
-            new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
-        };
-        lista = lista.Where(p => p.Categoria == "Músicas").ToList();
-        var artigos = "";
-        foreach(var post in lista)
-        {
-            artigos += $"<li>{post.Titulo} - {post.Categoria}</li>";
+            Response.Write($"<li>{post.Titulo} - {post.Categoria}</li>");
         }
-        %>
-        <%=artigos%>
+                
+    %>
     </ul>
 </body>
 </html>
 ```
 
-Contudo, essa página expõe mais um problema no desenvolvimento usando Web Forms. Perceba que agora tenho duas páginas com código repetido: estão listando artigos, uma delas fazendo um filtro LINQ para pegar só uma parte. Sabemos que código repetido é problemático porque pode gerar impacto quando a aplicação evoluir.
+Legal! Assim obtenho a separação que gostaria, além do fato de poder implementar quantas funcionalidades quiser. Essa é a abordagem das aplicações web baseadas em Web Forms.
 
-O que fazer? De um lado quero manter a flexibilidade de atender várias funcionalidades diferentes. De outro quero manter meu código único e manutenível.
+Massss..... porque então essa abordagem não foi reforçada pela Microsoft com o passar dos anos?
+
+## Problemas arquiteturais do Web Forms
+
+A abordagem de Web Forms possui alguns problemas em sua origem. São eles:
+
+### 1º - Web Forms nasceu para ser uma solução baseada em... formulários!
+Por formulários queremos dizer janelas, os famosos forms do Windows. Nesses formulários colocamos controles visuais como botões, campos, painéis, etc., e depois escrevemos código para tratar os diversos eventos desejados. O único problema é que uma aplicação web deve implementar o modelo HTTP e por definição esse modelo é baseado em ações que o usuário solicita que se materializam em requisições do navegador e o servidor as responde. Nem todas essas ações exigem a atuação de um formulário. Contudo, numa aplicação Web Forms **toda requisição precisa passar por um formulário**!
+
+Uma página Web Form tem um acoplamento fortíssimo entre o formulário visual (aspx) e o código por trás dele (code behind). Isso faz com que o desenvolvedor precise entortar a aplicação para lidar com/preencher esse gap. Ou criar serviços com itens ashx. Mesmo assim mantém-se o fato de que o propósito original de uma arquitetura Web Form é uma solução baseada em views/formulários para atender um modelo requisição/resposta. Isso gera alguns efeitos colaterais...
+
+### 2º - Segundo a especificação HTTP, HTML não é a única resposta possível
+É possível retornar formatos diferentes, como JSON, XML, etc., ou apenas códigos de status diferentes, como 303 e 500, por exemplo.
+
+### 3º - Não há possibilidade de mudar a view ou os dados sem grandes mudanças
+Uma requisição pode determinar que, dependendo das regras de negócio, irá usar dados/views diferentes.
+
+### 4º - Dificuldade de testar automaticamente o formulário
+é muito complicado instanciar uma página ASPX.
+
+Vistos todos esses problemas o que fazer? Uma solução para o modelo HTTP deve priorizar o código a ser executado, para em seguida definir que tipo de resposta será enviada para o cliente. Vamos explorar essa idéia agora.
 
 ## Uso de Routing
