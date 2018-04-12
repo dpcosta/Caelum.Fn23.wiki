@@ -271,14 +271,27 @@ Por formulários queremos dizer janelas, os famosos forms do Windows. Nesses for
 Uma página Web Form tem um acoplamento fortíssimo entre o formulário visual (aspx) e o código por trás dele (code behind). Isso faz com que o desenvolvedor precise entortar a aplicação para lidar com/preencher esse gap. Ou criar serviços com itens ashx. Mesmo assim mantém-se o fato de que o propósito original de uma arquitetura Web Form é uma solução baseada em views/formulários para atender um modelo requisição/resposta. Isso gera alguns efeitos colaterais...
 
 ### 2º - Segundo a especificação HTTP, HTML não é a única resposta possível
-É possível retornar formatos diferentes, como JSON, XML, etc., ou apenas códigos de status diferentes, como 303 e 500, por exemplo.
+Segundo a especificação HTTP, é possível retornar [formatos diferentes](https://tools.ietf.org/html/rfc2616#section-14.17), como JSON, XML, etc., ou apenas códigos de status diferentes, como 303 e 500, por exemplo.
 
 ### 3º - Não há possibilidade de mudar a view ou os dados sem grandes mudanças
 Uma requisição pode determinar que, dependendo das regras de negócio, irá usar dados/views diferentes.
 
 ### 4º - Dificuldade de testar automaticamente o formulário
-é muito complicado instanciar uma página ASPX.
+É muito complicado instanciar uma página ASPX, pois ela herda de `System.Web.UI.Page` e um cenário de testes vai precisar carregar todas as dependências com essa classe.
 
-Vistos todos esses problemas o que fazer? Uma solução para o modelo HTTP deve priorizar o código a ser executado, para em seguida definir que tipo de resposta será enviada para o cliente. Vamos explorar essa idéia agora.
+Vistos todos esses problemas o que fazer? Queremos seguir dois princípios em uma aplicação web:
 
-## Uso de Routing
+- Por ser uma **aplicação**, a solução deve implementar diversas funcionalidades
+- Por ser **web**, a solução deve estar o mais aderente possível ao modelo HTTP, que como vimos acima, começa com uma requisição e espera uma resposta. Nas palavras da [especificação HTTP](https://tools.ietf.org/html/rfc2616):
+
+> "The HTTP protocol is a request/response protocol. A client sends a
+   request to the server in the form of a request method, URI, and
+   protocol version, followed by a MIME-like message containing request
+   modifiers, client information, and possible body content over a
+   connection with a server. The server responds with a status line,
+   including the message's protocol version and a success or error code,
+   followed by a MIME-like message containing server information, entity
+   metainformation, and possible entity-body content."
+
+Vamos explorar [uma solução com base nesses dois princípios](O Modelo MVC) em seguida.
+
