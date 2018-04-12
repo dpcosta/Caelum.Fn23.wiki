@@ -74,3 +74,18 @@ public class PostsHandler : IHttpHandler
 	}
 }
 ```
+
+O mesmo será feito para as classes `InfoBlogRouteHandler` e `InfoBlogHandler`. 
+
+Mas onde essas rotas vão ser colocadas para que a aplicação passe a tratá-las? Toda aplicação ASP.NET possui uma coleção de rotas que ela atende. Essa coleção fica disponível na propriedade estática `Routes` dentro de `RouteTable`. Assim, basta adicionar as rotas criadas nessa coleção através do código abaixo...
+
+```csharp
+var rotas = RouteTable.Routes;
+rotas.Add(new Route("posts", new PostsRouteHandler()));
+rotas.Add(new Route("posts/filmes", new PostsRouteHandler()));
+rotas.Add(new Route("contato", new InfoBlogRouteHandler()));
+```
+
+...que será colocado no evento de inicialização da aplicação, representado pelo método `Application_Start()`.
+
+Pronto! Agora conseguimos configurar e customizar o pipeline de requisição de nossa aplicação!
