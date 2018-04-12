@@ -4,3 +4,11 @@ Na [primeira parte dessa introdução](Home), mostramos a necessidade de criar a
 A primeira atividade do pipeline de requisição é capturar os endereços das requisições e mapeá-los nos códigos específicos. Esse processo é chamado de **Roteamento**. Mas **como** mapear?
 
 ## Implementando o roteamento
+
+Imagine que desejamos tratar os seguintes caminhos (que a partir de agora denominaremos rotas):
+
+- `posts`: lista todos os posts 
+- `posts/musicas`: lista os posts da categoria Músicas
+- `posts/novo`: mostra um formulário para cadastrar um novo post
+
+O ASP.NET possui uma API para tratar do roteamento de uma aplicação web. Ela fica no namespace `System.Web.Routing`. Vamos usar a classe `Route` para representar uma rota e como ela é tratada dentro da aplicação.
