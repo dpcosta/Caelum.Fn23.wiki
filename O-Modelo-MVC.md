@@ -94,7 +94,31 @@ Pronto! Agora conseguimos configurar e customizar o pipeline de requisição de 
 
 Mas nossa aplicação ainda tem vários problemas:
 
+- se eu tiver que ver posts de outras categorias, meu _handler_ não vai atender
 - quando tivermos que atender novas rotas, precisaremos criar novas classes que implementam `IRouteHandler` e `IHttpHandler`
 - o código HTML voltou a residir dentro de classes C#. Isso é péssimo para o processo de criação de páginas HTML
 
 Vamos tratar esses problemas um de cada vez.
+
+## Posts de várias categorias
+
+O ideal é que eu pudesse atender todas essas requisições:
+
+- `posts/filmes`
+- `posts/músicas`
+- `posts/livros`
+
+Isto é, conseguir mostrar os posts de cada categoria enviada no segundo segmento da rota. Como fazer? Eu poderia usar expressões regulares para extrair essa parte, mas o próprio ASP.NET já solucionou isso pra gente. Fez isso através das **rotas com template**. Uma rota com template possui parâmetros, que serão substituídos pela rota específica. Para criar uma rota com template indicamos na string o parâmetro delimitando-o com chaves. No método `Application_Start()`:
+
+```csharp
+var rotas = RouteTable.Routes;
+rotas.Add(new Route("posts", new PostsRouteHandler()));
+rotas.Add(new Route("posts/{categoria}", new PostsRouteHandler()));
+rotas.Add(new Route("contato", new InfoBlogRouteHandler()));
+```
+
+E como recuperar esse parâmetro no `PostsRouteHandler`? Através da propriedade `RouteData`, disponível no argumento `requestContext`:
+
+```csharp
+
+```
