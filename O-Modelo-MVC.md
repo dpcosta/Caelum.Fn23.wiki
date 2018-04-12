@@ -117,8 +117,21 @@ rotas.Add(new Route("posts/{categoria}", new PostsRouteHandler()));
 rotas.Add(new Route("contato", new InfoBlogRouteHandler()));
 ```
 
-E como recuperar esse parâmetro no `PostsRouteHandler`? Através da propriedade `RouteData`, disponível no argumento `requestContext`:
+E como recuperar esse parâmetro no `PostsRouteHandler`? Através do dicionário `Values`, que fica dentro de `requestContext.RouteData`:
 
 ```csharp
-
+public class PostsRouteHandler : IRouteHandler
+{
+	public IHttpHandler GetHttpHandler(RequestContext requestContext)
+	{
+		var categoria = string.Empty;
+		if (requestContext.RouteData.Values.ContainsKey("categoria"))
+		{
+			categoria = requestContext.RouteData.Values["categoria"].ToString();
+		}
+		return new PostsHandler() { Categoria = categoria };
+	}
+}
 ```
+
+Pronto! Assim eu consigo atender requisições para diferentes categorias. Observe que assim tornei as rotas dinâmicas. Mas existem restrições! Todo parâmetro de rota deve ser delimitado por algum valor literal (no nosso exemplo usei o `/`).
