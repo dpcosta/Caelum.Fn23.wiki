@@ -166,3 +166,22 @@ Esse padrão é o seguinte:  para as rotas que minha aplicação deve atender...
 Onde _agrupamento_ é `Posts`, `Blog` e `Usuarios`, e _handler_ é o tratamento específico que vou dar para cada requisição, representado pelas implementações de `IHttpHandler`, mais especificamente o método `ProcessRequest()`. Mas é claro que a MS não usou esses nomes né! Usou outros nomes. Para o agrupamento chamou de `controller` e para o handler chamou de `action`. Assim:
 
 - `{controller}/{action}`
+
+E aqui podemos mencionar o padrão MVC, que é a sigla para Model-View-Controller. Cada nome representa uma parte da aplicação, com responsabilidades específicas:
+
+- Model: representa a parte com as classes que modelam a aplicação. Se minha app é uma loja vou ter um modelo com produto, carrinho, cliente, cartão de crédito, etc.. Essas classes provavelmente não vão existir numa aplicação de contratos.
+- View: representa a parte usada para a visualização da aplicação pelo usuário (resposta)
+- Controller: representa a parte da aplicação que orquestra a requisição com a resposta; por isso o nome, porque ela controla a aplicação
+
+E como colocar o MVC da MS em nossa aplicação?
+
+## Implementando o MVC
+
+Instalar o pacote
+
+Configurar o roteamento
+
+Renomear as pastas e adequar os handlers
+
+Finalmente, fechar as views
+
