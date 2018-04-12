@@ -8,7 +8,7 @@ A primeira atividade do pipeline de requisição é capturar os endereços das r
 Imagine que desejamos tratar os seguintes caminhos (que a partir de agora denominaremos rotas):
 
 - `posts`: lista todos os posts 
-- `posts/musicas`: lista os posts da categoria Músicas
+- `posts/filmes`: lista os posts da categoria Músicas
 - `sobre`: mostra uma página com informações sobre o blog
 
 O ASP.NET possui uma API para tratar do roteamento de uma aplicação web. Ela fica no namespace `System.Web.Routing`. Vamos usar a classe `Route` para representar uma rota e como ela é tratada dentro da aplicação.
@@ -17,4 +17,60 @@ O ASP.NET possui uma API para tratar do roteamento de uma aplicação web. Ela f
 var todosPosts = new Route("posts", new PostsRouteHandler());
 var postsMusica = new Route("posts/musica", new PostsRouteHandler());
 var sobre = new Route("sobre", new InfoBlogRouteHandler());
+```
+
+As classes `PostsRouteHandler` e `InfoBlogRouteHandler` implementam a interface `IRouteHandler`. Veja o código dessas classes:
+
+```csharp
+public class PostsRouteHandler : IRouteHandler
+{
+	public IHttpHandler GetHttpHandler(RequestContext requestContext)
+	{
+		var segmentos = requestContext.HttpContext.Request.Path.Split('/');
+		var categoria = string.Empty;
+		if (segmentos.Length == 2)
+		{
+			categoria = segmentos[1];
+		}
+		return new PostsHandler() { Categoria = categoria };
+	}
+}
+```
+
+Essa classe verifica se existe um segundo segmento no caminho da requisição. Se houver, interpreta esse segundo segmento como o valor da categoria e instancia o objeto `PostsHandler` com uma propriedade `Categoria`. É no código de `PostsHandler` que reside o tratamento das requisições relacionadas a posts. Esse agrupamento (todas requisições que começam com `posts`) foi decidido por mim.
+
+```csharp
+public class PostsHandler : IHttpHandler
+{
+	public string Categoria { get; set; }
+	public bool IsReusable => true;
+
+	public void ProcessRequest(HttpContext context)
+	{
+		var lista = new List<Post>
+			{
+				new Post{ Id=1, Titulo="007 - O Espião que me avama", Categoria="Filmes"},
+				new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+				new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+				new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+				new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
+			};
+		if (!string.IsNullOrEmpty(this.Categoria))
+		{
+			//filtra por categoria
+			lista = lista.Where(p => p.Categoria.ToUpper() == Categoria.ToUpper()).ToList();
+		}
+		
+		//mas como disponibilizar essa lista no navegador?
+		context.Response.Write("<html>");
+		context.Response.Write("<ul>");
+		foreach (var post in lista)
+		{
+			context.Response.Write($"<li>{post.Titulo} - {post.Categoria}</li>");
+		}
+		context.Response.Write("</ul>");
+		context.Response.Write("</html>");
+		context.Response.End();
+	}
+}
 ```
