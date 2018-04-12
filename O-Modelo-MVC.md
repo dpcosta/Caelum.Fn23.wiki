@@ -9,14 +9,14 @@ Imagine que desejamos tratar os seguintes caminhos (que a partir de agora denomi
 
 - `posts`: lista todos os posts 
 - `posts/filmes`: lista os posts da categoria Filmes
-- `sobre`: mostra uma página com informações sobre o blog
+- `blog/sobre`: mostra uma página com informações sobre o blog
 
 O ASP.NET possui uma API para tratar do roteamento de uma aplicação web. Ela fica no namespace `System.Web.Routing`. Vamos usar a classe `Route` para representar uma rota e como ela é tratada dentro da aplicação.
 
 ```csharp
 var todosPosts = new Route("posts", new PostsRouteHandler());
 var postsMusica = new Route("posts/musica", new PostsRouteHandler());
-var sobre = new Route("sobre", new InfoBlogRouteHandler());
+var sobre = new Route("blog/sobre", new InfoBlogRouteHandler());
 ```
 
 As classes `PostsRouteHandler` e `InfoBlogRouteHandler` implementam a interface `IRouteHandler`. Por exemplo veja o código da primeira:
@@ -83,7 +83,7 @@ Mas onde essas rotas vão ser colocadas para que a aplicação passe a tratá-la
 var rotas = RouteTable.Routes;
 rotas.Add(new Route("posts", new PostsRouteHandler()));
 rotas.Add(new Route("posts/filmes", new PostsRouteHandler()));
-rotas.Add(new Route("contato", new InfoBlogRouteHandler()));
+rotas.Add(new Route("blog/sobre", new InfoBlogRouteHandler()));
 ```
 
 ...que será colocado no evento de inicialização da aplicação, representado pelo método `Application_Start()`.
@@ -114,7 +114,7 @@ Isto é, conseguir mostrar os posts de cada categoria enviada no segundo segment
 var rotas = RouteTable.Routes;
 rotas.Add(new Route("posts", new PostsRouteHandler()));
 rotas.Add(new Route("posts/{categoria}", new PostsRouteHandler()));
-rotas.Add(new Route("contato", new InfoBlogRouteHandler()));
+rotas.Add(new Route("blog/sobre", new InfoBlogRouteHandler()));
 ```
 
 E como recuperar esse parâmetro no `PostsRouteHandler`? Através do dicionário `Values`, que fica dentro de `requestContext.RouteData`:
@@ -156,7 +156,7 @@ Esse padrão é o seguinte:  para as rotas que minha aplicação deve atender...
 
 - `posts`: lista todos os posts 
 - `posts/{categoria}`: lista os posts da categoria Músicas
-- `sobre`: mostra uma página com informações sobre o blog
+- `blog/sobre`: mostra uma página com informações sobre o blog
 - `usuarios/login`:  mostra uma página de login para um usuário se logar
 
 ...a galera da MS padronizou **uma única rota** para todas elas! Isso me lembra com saudades de THE ONE RING TO RULE THEM ALL! Ohhhh, mas que rota sinistra é essa, Daniel!!?? Essa aqui ó:
