@@ -75,7 +75,7 @@ public class PostsHandler : IHttpHandler
 }
 ```
 
-O mesmo será feito para as classes `InfoBlogRouteHandler` e `InfoBlogHandler`. 
+O mesmo será feito para as classes `InfoBlogRouteHandler` e `InfoBlogHandler`. Para organizar melhor meu código, coloquei todas as classes relacionadas a roteamento e tratamento de requisições na pasta `RouteHandlers`, ok?
 
 Mas onde essas rotas vão ser colocadas para que a aplicação passe a tratá-las? Toda aplicação ASP.NET possui uma coleção de rotas que ela atende. Essa coleção fica disponível na propriedade estática `Routes` dentro de `RouteTable`. Assim, basta adicionar as rotas criadas nessa coleção através do código abaixo...
 
