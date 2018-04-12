@@ -163,6 +163,6 @@ Esse padrão é o seguinte:  para as rotas que minha aplicação deve atender...
 
 - `{agrupamento}/{handler}`
 
-Onde _agrupamento_ é `Posts`, `Blog` e `Usuarios`, e _handler_ é o tratamento específico que vou dar para cada requisição. Mas é claro que a MS não usou esses nomes né! Usou outros nomes. Para o agrupamento chamou de `controller` e para o handler chamou de `action`. Assim:
+Onde _agrupamento_ é `Posts`, `Blog` e `Usuarios`, e _handler_ é o tratamento específico que vou dar para cada requisição, representado pelas implementações de `IHttpHandler`, mais especificamente o método `ProcessRequest()`. Mas é claro que a MS não usou esses nomes né! Usou outros nomes. Para o agrupamento chamou de `controller` e para o handler chamou de `action`. Assim:
 
 - `{controller}/{action}`
