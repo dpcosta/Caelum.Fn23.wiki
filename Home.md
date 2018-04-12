@@ -293,5 +293,5 @@ Vistos todos esses problemas o que fazer? Queremos seguir dois princípios em um
    followed by a MIME-like message containing server information, entity
    metainformation, and possible entity-body content."
 
-Vamos explorar [uma solução com base nesses dois princípios](O Modelo MVC) em seguida.
+Vamos explorar [uma solução](O Modelo MVC) com base nesses dois princípios em seguida.
 
