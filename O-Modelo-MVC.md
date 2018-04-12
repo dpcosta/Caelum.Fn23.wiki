@@ -9,6 +9,12 @@ Imagine que desejamos tratar os seguintes caminhos (que a partir de agora denomi
 
 - `posts`: lista todos os posts 
 - `posts/musicas`: lista os posts da categoria Músicas
-- `posts/novo`: mostra um formulário para cadastrar um novo post
+- `sobre`: mostra uma página com informações sobre o blog
 
 O ASP.NET possui uma API para tratar do roteamento de uma aplicação web. Ela fica no namespace `System.Web.Routing`. Vamos usar a classe `Route` para representar uma rota e como ela é tratada dentro da aplicação.
+
+```csharp
+var todosPosts = new Route("posts", new PostsRouteHandler());
+var postsMusica = new Route("posts/musica", new PostsRouteHandler());
+var sobre = new Route("sobre", new InfoBlogRouteHandler());
+```
