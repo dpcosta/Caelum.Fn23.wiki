@@ -8,7 +8,7 @@ A primeira atividade do pipeline de requisição é capturar os endereços das r
 Imagine que desejamos tratar os seguintes caminhos (que a partir de agora denominaremos rotas):
 
 - `posts`: lista todos os posts 
-- `posts/filmes`: lista os posts da categoria Músicas
+- `posts/filmes`: lista os posts da categoria Filmes
 - `sobre`: mostra uma página com informações sobre o blog
 
 O ASP.NET possui uma API para tratar do roteamento de uma aplicação web. Ela fica no namespace `System.Web.Routing`. Vamos usar a classe `Route` para representar uma rota e como ela é tratada dentro da aplicação.
@@ -135,3 +135,34 @@ public class PostsRouteHandler : IRouteHandler
 ```
 
 Pronto! Assim eu consigo atender requisições para diferentes categorias. Observe que assim tornei as rotas dinâmicas. Mas existem restrições! Todo parâmetro de rota deve ser delimitado por algum valor literal (no nosso exemplo usei o `/`).
+
+## Criação de novas rotas
+
+Suponha que agora eu queira atender uma nova rota:
+
+- `usuario/login`
+
+Para isso precisarei implementar pelo menos duas novas classes: uma que implementa `IRouteHandler` e outra que implementa `IHttpHandler`. E depois amarrá-las no método `Application_Start()`:
+
+```csharp
+rotas.Add(new Route("usuario/login", new UsuariosRouteHandler());
+```
+
+Mas antes de começar a fazer isso, vamos parar e pensar. Será que toda vez vou ter que fazer isso? Pelamor! Não! Tenha piedade! Seria muuuuito bom se houvesse alguma alma caridosa que fizesse isso pra mim!!
+
+E existe, gente! A Microsoft! Olha o raciocínio deles: se eu já tenho rotas com templates, eu posso definir um padrão de comportamento para todos os atendimentos de requisição.
+
+Esse padrão é o seguinte:  para as rotas que minha aplicação deve atender...
+
+- `posts`: lista todos os posts 
+- `posts/{categoria}`: lista os posts da categoria Músicas
+- `sobre`: mostra uma página com informações sobre o blog
+- `usuarios/login`:  mostra uma página de login para um usuário se logar
+
+...a galera da MS padronizou **uma única rota** para todas elas! Isso me lembra com saudades de THE ONE RING TO RULE THEM ALL! Ohhhh, mas que rota sinistra é essa, Daniel!!?? Essa aqui ó:
+
+- `{agrupamento}/{handler}`
+
+Onde _agrupamento_ é `Posts`, `Blog` e `Usuarios`, e _handler_ é o tratamento específico que vou dar para cada requisição. Mas é claro que a MS não usou esses nomes né! Usou outros nomes. Para o agrupamento chamou de `controller` e para o handler chamou de `action`. Assim:
+
+- `{controller}/{action}`
