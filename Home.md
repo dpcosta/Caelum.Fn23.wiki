@@ -115,7 +115,7 @@ Então adiciono um item no projeto, escolho `Global Application Class` e nomeio 
 
 O evento que vou escolher é o `BeginRequest`, que acontece quando uma requisição vai começar a ser tratada. O método que vou usar é o `Application_BeginRequest()`. Primeiro vou copiar o código da página ASPX pra cá. E agora, como faço para disponibilizar essa lista no navegador?
 
-Agora é que começamos a aprofundar nosso conhecimento na API do ASP.NET. Porque vou precisar saber as classes que representam o modelo HTTP aqui. E a primeira classe será aquela que representa a resposta HTTP, chamada `HttpResponse`. Onde uma instância dela está disponível? Na requisição! E ela fica disponível como uma propriedade estática de `HttpContext`.
+Agora é que começamos a aprofundar nosso conhecimento na API do ASP.NET. Porque vou precisar saber as classes que representam o [modelo HTTP](https://tools.ietf.org/html/rfc2616) aqui. E a primeira classe será aquela que representa a resposta HTTP, chamada `HttpResponse`. Onde uma instância dela está disponível? Na requisição! E ela fica disponível como uma propriedade estática de `HttpContext`.
 
 Assim eu escrevo na resposta através de um método `Write()`, passando como argumento a string `artigos`. Mas ainda preciso dizer que já terminei de tratar a requisição, finalizando com o método `End()`. E o código final do método fica desse jeito:
 
