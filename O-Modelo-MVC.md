@@ -19,7 +19,7 @@ var postsMusica = new Route("posts/musica", new PostsRouteHandler());
 var sobre = new Route("sobre", new InfoBlogRouteHandler());
 ```
 
-As classes `PostsRouteHandler` e `InfoBlogRouteHandler` implementam a interface `IRouteHandler`. Veja o código dessas classes:
+As classes `PostsRouteHandler` e `InfoBlogRouteHandler` implementam a interface `IRouteHandler`. Por exemplo veja o código da primeira:
 
 ```csharp
 public class PostsRouteHandler : IRouteHandler
@@ -28,16 +28,16 @@ public class PostsRouteHandler : IRouteHandler
 	{
 		var segmentos = requestContext.HttpContext.Request.Path.Split('/');
 		var categoria = string.Empty;
-		if (segmentos.Length == 2)
+		if (segmentos.Length == 3)
 		{
-			categoria = segmentos[1];
+			categoria = segmentos[2];
 		}
 		return new PostsHandler() { Categoria = categoria };
 	}
 }
 ```
 
-Essa classe verifica se existe um segundo segmento no caminho da requisição. Se houver, interpreta esse segundo segmento como o valor da categoria e instancia o objeto `PostsHandler` com uma propriedade `Categoria`. É no código de `PostsHandler` que reside o tratamento das requisições relacionadas a posts. Esse agrupamento (todas requisições que começam com `posts`) foi decidido por mim.
+Essa classe verifica se existe um terceiro segmento no caminho da requisição. Se houver, o interpreta como o valor da categoria e instancia o objeto `PostsHandler` com uma propriedade `Categoria`. É no código de `PostsHandler` que reside o tratamento das requisições relacionadas a posts. Esse agrupamento (todas requisições que começam com `posts`) foi decidido por mim.
 
 ```csharp
 public class PostsHandler : IHttpHandler
