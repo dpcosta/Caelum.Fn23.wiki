@@ -89,3 +89,12 @@ rotas.Add(new Route("contato", new InfoBlogRouteHandler()));
 ...que será colocado no evento de inicialização da aplicação, representado pelo método `Application_Start()`.
 
 Pronto! Agora conseguimos configurar e customizar o pipeline de requisição de nossa aplicação! E como já vimos que a solução Web Forms traz mais problemas que soluções, vamos remover as páginas aspx de nosso projeto. Tchau, Web Forms!
+
+## Avançando as melhorias
+
+Mas nossa aplicação ainda tem vários problemas:
+
+- quando tivermos que atender novas rotas, precisaremos criar novas classes que implementam `IRouteHandler` e `IHttpHandler`
+- o código HTML voltou a residir dentro de classes C#. Isso é péssimo para o processo de criação de páginas HTML
+
+Vamos tratar esses problemas um de cada vez.
