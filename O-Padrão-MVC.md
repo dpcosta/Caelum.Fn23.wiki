@@ -267,7 +267,42 @@ Faltou agora completar nossa configuração para a rota `posts`. O que precisamo
 
 Teste sua aplicação e veja que todas as rotas desejadas estão funcionando! E melhor, com muito pouco código, repare!
 
-## Criando uma página inicial
+## Criando uma página inicial: valores default para rotas com template
+Uma última coisa que está me incomodando é que quando acesso o servidor **sem qualquer rota** recebo uma página de erro. Gostaria de configurar uma página inicial. Por enquanto essa página inicial vai conter um título com o nome do blog (Resenha Cultural).
+
+Então eu tenho duas coisas pra fazer:
+
+- criar um controlador e um método para tratar a requisição de página inicial
+- vincular uma rota para chegar nesse controlador e método
+
+Primeiro o controlador e seu método:
+```csharp
+public class HomeController : Controller
+{
+	public void Index()
+	{
+		var context = this.HttpContext;
+		context.Response.Write("<html>");
+		context.Response.Write("<h1>Resenha Cultural</h1)");
+		context.Response.Write("</html>");
+		context.Response.End();
+	}
+}
+```
+
+A segunda parte é feita no arquivo `Global.asax`, mais especificamente na definição da rota padrão. Desse jeito:
+
+```csharp
+rotas.MapRoute(
+	name: "Default",
+	url: "{controller}/{action}",
+	defaults: new { controller = "Home", action = "Index" }
+);
+```
+
+Repare o novo argumento `defaults` que indica que se o `{controller}` não for informado na rota, é para usar o valor `Home`. E se `{action}` não for informado é pra usar `Index`.
+
+Pronto! Agora quando executamos e temos uma resposta na página inicial!
 
 ## E agora?
 
