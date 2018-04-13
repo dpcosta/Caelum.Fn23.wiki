@@ -29,6 +29,27 @@ Todos esses problemas existem justamente porque o código está misturado! Não 
 
 ## Isolando o HTML em seu próprio arquivo
 
+De imediato vou criar uma página HTML aqui no projeto chamada `sobre.html` para separar os dois. Como vão surgir muitos arquivos HTML, vou colocar todos esses arquivos em uma pasta. Vou chamá-la de `Views` para ficar com o nome completo do padrão MVC.
+
+Agora preciso chamar dentro do método `Sobre()` esse arquivo. Aqui se torna útil nosso conhecimento da API `System.IO`. Vamos aproveitar para revisar essa API. Como faço para abrir um arquivo e lê-lo? Veja o código abaixo e repare que abro um arquivo e leio seu conteúdo até o fim.
+
+```csharp
+public string Sobre()
+{
+	var caminhoArquivo = Server.MapPath("~/Views/sobre.html");
+	using (var file = System.IO.File.OpenRead(caminhoArquivo))
+	using(var leitor = new StreamReader(file))
+	{
+		return leitor.ReadToEnd();
+	}
+}
+```
+
+Duas observações: 1) precisei modificar o retorno do método para `string` para retornar a resposta desejada. 2) para pegar o caminho onde a aplicação está executando usamos o método estático `MapPath()` disponível na classe `Server`.
+
+Testo e ok, tudo certo. Vamos continuar a separação.
+
+## Como tratar páginas dinâmicas
 
 
 
