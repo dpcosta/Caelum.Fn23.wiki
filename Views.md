@@ -198,5 +198,51 @@ Repare que o VS não reconhece `ViewBag`. O problema que está acontecendo é po
 
 Por fim coloco o mesmo código de carregamento de arquivo no final do método `Lista()`, mudando seu retorno para string. Vamos testar!
 
-Ops, não era isso o que eu queria! O foreach não está sendo executado. Porquê?
+Ops, não era isso o que eu queria! O foreach não está sendo executado. Porquê? Porque estamos retornando uma string! Então o que eu devo retornar afinal?
 
+Vamos usar o próprio framework para escolher um tipo que representa o resultado da action. E esse tipo é o `ActionResult`. Mas essa é uma classe abstrata. Então tenho que usar algum filho desta. Cada filho representa um tipo específico de resposta, e o filho que vamos usar é o `ViewResult`. Essa classe representa **toda resposta HTML**. Então vamos lá! Retorno o tipo ViewResult no método e no `return` crio uma instância dela. A única propriedade que preciso informar é qual a view. No nosso caso `lista`. Assim:
+
+```csharp
+[Route("posts/{categoria?}")]
+public ViewResult Lista(string categoria)
+{
+	var lista = new List<Post>
+		{
+			new Post{ Id=1, Titulo="007 - O Espião que me amava", Categoria="Filmes"},
+			new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+			new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+			new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+			new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
+		};
+	if (!string.IsNullOrEmpty(categoria))
+	{
+		//filtra por categoria
+		lista = lista.Where(p => p.Categoria.ToUpper() == categoria.ToUpper()).ToList();
+	}
+
+	ViewBag.Posts = lista;
+	return new ViewResult { ViewName = "lista.cshtml" };
+}
+```
+
+Ao rodar a aplicação temos o seguinte erro:
+
+```
+The view 'lista.cshtml' or its master was not found or no view engine supports the searched locations. The following locations were searched:
+~/Views/Posts/lista.cshtml.aspx
+~/Views/Posts/lista.cshtml.ascx
+~/Views/Shared/lista.cshtml.aspx
+~/Views/Shared/lista.cshtml.ascx
+~/Views/Posts/lista.cshtml.cshtml
+~/Views/Posts/lista.cshtml.vbhtml
+~/Views/Shared/lista.cshtml.cshtml
+~/Views/Shared/lista.cshtml.vbhtml
+```
+
+Repare em duas coisas:
+- o arquivo já está sendo pesquisado com a extensão `cshtml`; então não precisamos informá-la
+- o arquivo está sendo pesquisado em locais embaixo de `Views/Posts` ou `Views/Shared`
+
+Vamos fazer essas duas modificações (criar uma pasta chamada `Posts` embaixo de `Views` e remover a extensão `cshtml`)! Mas ao testar novamente a aplicação, outro erro aparece. Só que agora um erro que indica que o foreach está sendo executado! Uhú! Não se esqueça: novos erros são indicação de progresso!
+
+O erro está dizendo que `ViewBag` não foi inicializado. Ué, mas nós não criamos? Hmmm, na verdade não. Olha só. O ViewBag que usamos é da classe `Controller` e o ViewBag que está sendo usado na view é da instância que construímos. Temos que transferir o ViewBag de um pro outro. Isso já é realizado pelo método `View()`, disponível na classe `Controller`. Então vamos usá-lo!!
