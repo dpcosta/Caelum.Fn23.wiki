@@ -184,9 +184,15 @@ A solução encontrada foi automatizar o gerenciamento dos pacotes que a aplica�
 
 A partir do VS 2010, a Microsoft passou a adotar e recomendar o uso do **NuGet Package Manager** e assim ele se tornou o gerenciador de pacotes "oficial" nas aplicações .NET. Seu repositório remoto fica localizado no endereço [nuget.org](http://nuget.org). Lá você encontra as informações acima mencionadas para cada pacote. Quando você criar uma biblioteca que deseje tornar pública, deve publicá-la nesse repositório.
 
-A instalação do MVC através do NuGet é bastante simples. No VS clique em 
+A instalação do MVC através do NuGet é bastante simples. No VS clique em Tools (Ferramentas)\NuGet Package Manager\Manage NuGet Package Manager for Solution... e será aberta no editor uma janela com abas para você pesquisar novos pacotes, verificar os instalados e atualizar as versões.
 
-Configurar o roteamento
+Vamos clicar em Browse (Pesquisar) e escrever `Microsoft.AspNet.Mvc`. Clique em Install (Instalar) e o processo de instalação será feito, junto com os pacotes que o MVC depende (Razor, Infrastructure, etc.). Será necessário um computador com acesso à internet (a não ser que já exista um repositório local ou na sua rede corporativa).
+
+Pronto! Agora já temos o MVC em nosso projeto.
+
+## Configuração do roteamento
+
+Agora podemos usar o roteamento padrão do MVC. Aquele que tem como rota padrão o template `{controller}/{action}`, lembra?
 
 Renomear as pastas e adequar os handlers
 
