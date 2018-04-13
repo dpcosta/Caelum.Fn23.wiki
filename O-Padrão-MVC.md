@@ -194,6 +194,21 @@ Pronto! Agora já temos o MVC em nosso projeto.
 
 Agora podemos usar o roteamento padrão do MVC. Aquele que tem como rota padrão o template `{controller}/{action}`, lembra?
 
+Para isso vamos remover nossa configuração de roteamento e usar a do MVC através do método de extensão `MapRoute()`, assim:
+
+```csharp
+protected void Application_Start(object sender, EventArgs e)
+{
+	var rotas = RouteTable.Routes;
+	rotas.MapRoute(
+		name: "Default",
+		url: "{controller}/{action}"
+	);
+}
+```
+
+Agora o MVC irá assumir o controle do roteamento através de uma classe `MvcHandler`, que implementa a interface `IHttpHandler` (assim como nós fizemos, lembra?). Quando a aplicação for executada o MVC, através do método `ProcessRequest()`, vai procurar uma determinada regra para dar tratamento às requisições. Que regra é essa? Vamos vê-la agora ao executar a aplicação. 
+
 Renomear as pastas e adequar os handlers
 
 Finalmente, fechar as views
