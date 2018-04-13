@@ -280,4 +280,4 @@ Agora já funciona a view! Mas está mostrando uma lista com textos fixos. É po
 
 ## Conclusão
 
-Concluímos a introdução ao padrão MVC.
+Nessa série saímos de uma aplicação web sem nada e fomos evoluindo aos pouquinhos até chegar a uma aplicação ASP.NET MVC5 com quase os mesmos artefatos que o template utilizado pelo Visual Studio. Com uma diferença: agora você sabe na prática para que serve cada elemento, cada arquivo, cada pasta!
