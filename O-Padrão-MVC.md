@@ -243,9 +243,32 @@ Renomear as pastas, arquivos e métodos. Esse [commit](https://github.com/dpcost
 
 Ainda não atendemos todas as rotas que inicialmente desejávamos. Se você rodar a aplicação e tentar acessar `posts/filmes` por exemplo, vai receber uma mensagem de página não encontrada. Se debugar vai perceber que o código do método `Lista()` não está sendo executado! O que está acontecendo é que agora a regra do MVC está agindo contra nós. O que fazer em casos de exceção?
 
-O framework previu a nececessidade de sobreescrevermos a regra de roteamento padrão para **exceções**. Nesse caso o que vamos fazer é usar um recurso chamado **attribute**. 
+O framework previu a nececessidade de sobreescrevermos a regra de roteamento padrão para **exceções**. Nesse caso o que vamos fazer é usar um recurso do C# chamado [Attributes](https://docs.microsoft.com/dotnet/csharp/language-reference/language-specification/attributes), que resumidamente é uma maneira de você adicionar características personalizadas aos tipos definidos numa aplicação (na linguagem Java isso é chamado _anotação_).
+
+No método `Lista()` colocamos um atributo chamado `Route`, que exige um argumento do tipo string com a nova rota que será usada para chegar no método. A rota que desejamos é aquela que tínhamos no começo `posts/{categoria}` (com template, lembra?). O método fica assim:
+
+```csharp
+[Route("posts/{categoria}")]
+public void Lista(string categoria)
+{
+  //resto do código aqui...
+}
+```
+
+Uma última coisa que precisamos fazer é habilitar essa configuração no arquivo `Global.asax`, assim:
+
+```csharp
+rotas.MapMvcAttributeRoutes();
+```
+
+Desse modo, quando executarmos nossa aplicação, as rotas `posts/filmes`, `posts/músicas`, `posts/livros` já serão atendidas corretamente.
+
+Faltou agora completar nossa configuração para a rota `posts`. O que precisamos fazer nesse caso é tornar o parâmetro `{categoria}` **opcional**. Isso é feito através do símbolo `?` (interrogação). Então a configuração da rota fica assim `posts/{categoria?}`.
+
+Teste sua aplicação e veja que todas as rotas desejadas estão funcionando! E melhor, com muito pouco código, repare!
 
 ## Criando uma página inicial
 
 ## E agora?
 
+O último problema que tínhamos mapeado ainda persiste. Temos HTML misturado com C#! O que fazer? Acompanhe a última parte da série [aqui](Views).
