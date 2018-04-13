@@ -45,11 +45,151 @@ public string Sobre()
 }
 ```
 
-Duas observações: 1) precisei modificar o retorno do método para `string` para retornar a resposta desejada. 2) para pegar o caminho onde a aplicação está executando usamos o método estático `MapPath()` disponível na classe `Server`.
+Algumas observações legais:
+
+1. precisei modificar o retorno do método para `string` para retornar a resposta desejada. Depois voltaremos nesse assunto.
+1. para pegar o caminho onde a aplicação está executando usamos o método estático `MapPath()` disponível na classe `Server`.
+1. agora toda modificação no HTML fica isolada nesse arquivo. Posso inclusive fazer isso com a aplicação no ar! Teste isso!
+1. enquanto escrevia o HTML, o próprio VS me ajudou a completar as tags e mostrar erros
 
 Testo e ok, tudo certo. Vamos continuar a separação.
 
 ## Como tratar páginas dinâmicas
 
+Agora vamos atacar a outra página HTML que está embutida no método `Lista()` do controlador `PostController`. Lembrando o código:
+
+```csharp
+[Route("posts/{categoria?}")]
+public void Lista(string categoria)
+{
+	var lista = new List<Post>
+		{
+			new Post{ Id=1, Titulo="007 - O Espião que me avama", Categoria="Filmes"},
+			new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+			new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+			new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+			new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
+		};
+	if (!string.IsNullOrEmpty(categoria))
+	{
+		//filtra por categoria
+		lista = lista.Where(p => p.Categoria.ToUpper() == categoria.ToUpper()).ToList();
+	}
+
+	//A PARTIR DAQUI PRECISAMOS COLOCAR NO HTML!
+	var context = this.HttpContext;
+	context.Response.Write("<html>");
+	context.Response.Write("<ul>");
+	foreach (var post in lista)
+	{
+		context.Response.Write($"<li>{post.Titulo} - {post.Categoria}</li>");
+	}
+	context.Response.Write("</ul>");
+	context.Response.Write("</html>");
+	context.Response.End();
+}
+```
+
+Até separei a parte em que o método se utiliza de classes do modelo, manipulando-as para gerar as informações necessárias para montar a resposta para a requisição. Esse processo será muito comum em seu desenvolvimento com aplicações ASP.NET MVC: O controlador obtém objetos do modelo, os manipula e executa regras de negócio específicas à requisição, e em seguida monta a resposta adequada.
+
+Porém, ATENÇÃO! Olhe que na parte que separei para ser o HTML ainda tem um loop sendo executado para iterar na lista de posts. Opa, isso não dá pra fazer em HTML! Quem fazia isso eram os web forms, lembra? Mas já discutimos aqui que não queremos voltar a eles.
+
+Então o framework nos trouxe uma outra maneira de separar o HTML em arquivos específico E poder executar código. O nome desse arquivo é **Razor View Page**. Vamos criar uma e comentar depois.
+
+Abaixo a anatomia de uma Razor view page:
+
+```html
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title></title>
+</head>
+<body>
+    <div>
+    
+    </div>
+</body>
+</html>
+```
+
+Calma, não me bate! Não estou te enganando. Esse código foi gerado pelo VS quando criei um novo item. É praticamente todo HTML. Com apenas uma coisinha no começo, tá vendo? Um bloco de código delimitado por `@{ }`. É justamente esse símbolo `@` (arroba) que vai informar que o que estiver lá dentro das chaves deve ser tratado como um código a ser executado.
+
+Então vou transferir a parte de baixo da divisão para o arquivo. Assim:
+
+```html
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Resenha Cultural - Blog</title>
+</head>
+<body>
+    <h1>Lista de posts</h1>
+    <ul>
+        @foreach (Caelum.Fn23.WebAppZerada.Negocio.Post post in ViewBag.Posts)
+        {
+            <li>{post.Titulo} - {post.Categoria}</li>
+        }
+    </ul>
+</body>
+</html>
+```
+
+Repare que o VS não reconhece `ViewBag`. O problema que está acontecendo é porque o VS precisa importar alguns namespaces do Razor para ajudar na compilação. Fazemos isso no arquivo de configuração `web.config` que deve ficar dentro da pasta `Views`.
+
+```xml
+<?xml version="1.0"?>
+
+<configuration>
+  <configSections>
+    <sectionGroup name="system.web.webPages.razor" type="System.Web.WebPages.Razor.Configuration.RazorWebSectionGroup, System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31BF3856AD364E35">
+      <section name="host" type="System.Web.WebPages.Razor.Configuration.HostSection, System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31BF3856AD364E35" requirePermission="false" />
+      <section name="pages" type="System.Web.WebPages.Razor.Configuration.RazorPagesSection, System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31BF3856AD364E35" requirePermission="false" />
+    </sectionGroup>
+  </configSections>
+
+  <system.web.webPages.razor>
+    <host factoryType="System.Web.Mvc.MvcWebRazorHostFactory, System.Web.Mvc, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31BF3856AD364E35" />
+    <pages pageBaseType="System.Web.Mvc.WebViewPage">
+      <namespaces>
+        <add namespace="System.Web.Mvc" />
+        <add namespace="System.Web.Mvc.Ajax" />
+        <add namespace="System.Web.Mvc.Html" />
+        <add namespace="System.Web.Routing" />
+      </namespaces>
+    </pages>
+  </system.web.webPages.razor>
+
+  <appSettings>
+    <add key="webpages:Enabled" value="false" />
+  </appSettings>
+
+  <system.webServer>
+    <handlers>
+      <remove name="BlockViewHandler"/>
+      <add name="BlockViewHandler" path="*" verb="*" preCondition="integratedMode" type="System.Web.HttpNotFoundHandler" />
+    </handlers>
+  </system.webServer>
+
+  <system.web>
+    <compilation>
+      <assemblies>
+        <add assembly="System.Web.Mvc, Version=5.2.3.0, Culture=neutral, PublicKeyToken=31BF3856AD364E35" />
+      </assemblies>
+    </compilation>
+  </system.web>
+</configuration>
+```
 
 
