@@ -207,15 +207,35 @@ protected void Application_Start(object sender, EventArgs e)
 }
 ```
 
-Agora o MVC irá assumir o controle do roteamento através de uma classe `MvcHandler`, que implementa a interface `IHttpHandler` (assim como nós fizemos, lembra?). Quando a aplicação for executada o MVC, através do método `ProcessRequest()`, vai procurar uma determinada regra para dar tratamento às requisições. Que regra é essa? Vamos vê-la agora ao executar a aplicação em modo debug.
+Agora o MVC irá assumir o controle do roteamento através de uma classe `MvcHandler`, que implementa a interface `IHttpHandler` (assim como nós fizemos, lembra?). Quando a aplicação for executada, o MVC, através do método `ProcessRequest()`, vai procurar uma determinada regra para dar tratamento às requisições. Que regra é essa? Vamos explorá-la agora ao executar a aplicação em modo debug.
 
 Coloco um breakpoint aqui no começo do meu método `ProcessRequest()`. E quando coloco a rota `posts/filmes` (ou qualquer outra que estava funcionando) não acontece nada. Ou melhor, ocorre uma mensagem de recurso inexistente. Reparem que o código onde coloquei o breakpoint nem foi executado!
 
-Quero chegar naquele código! Como? Usando a regra de roteamento padrão do MVC. Qual? Como eu sei a regra do framework MVC vou fazer umas mudanças no meu código para demonstrar, e depois explicitamos a regra, ok?
+Quero chegar naquele código (é ele que trata minha requisição)! Como? Usando a regra de roteamento padrão do MVC. Qual? Como eu sei a regra do framework MVC vou fazer umas mudanças no meu código para demonstrar, e depois explicitamos a regra, ok?
 
 As mudanças serão:
 
-- 
+- mudar o nome da classe `PostsHandler` para `PostsController`
+- fazer `PostsController` herdar de `Controller` (dentro de `System.Web.Mvc`), deixando de implementar `IHttpHandler`
+- remover a classe `PostsRouteHandler`; ela não será mais necessária (uhú!)
+- pegar o contexto Http de uma propriedade chamada `HttpContext` disponível na classe pai `Controller`
+- remover as propriedades `Categoria` e `IsReusable`; não serão mais necessárias
+- remover o argumento `context` (afinal está vindo de uma propriedade do pai)
+- incluir o argumento `categoria` do tipo string
+
+Pronto! Vamos testar?
+
+Hmmm, continua dando erro. Mas olha, se eu colocar aqui `posts/processrequest` tcharam! O código é executado!!! Isso significa que o framework conseguiu achar nossa classe e executar nosso método! Fantástico! Percebam o que eu fiz para que meu código fosse encontrado. Essa é a **regra do roteamento padrão** do MVC:
+
+- o nome das classes que vão controlar as requisições (os controladores) deve ter como sufixo a palavra `Controller`
+- os controladores devem herdar de `System.Web.Mvc.Controller`
+- os métodos que serão usados para tratar as requisições (as actions) devem ser públicos
+
+Então, dada a importância dessa regra, resolvi destacá-la aqui:
+
+> Quando digitamos um endereço com rota template `{controller}/{action}`, o framework vai procurar uma classe que herda de `Controller`, cujo nome é `{controller}Controller` (sufixo `Controller`). Achando essa classe, irá procurar e executar um método público cujo nome é `{action}`.
+
+## Melhorando o código do controlador
 
 Renomear as pastas e adequar os handlers
 
