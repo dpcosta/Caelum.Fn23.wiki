@@ -235,9 +235,17 @@ Então, dada a importância dessa regra, resolvi destacá-la aqui:
 
 > Quando digitamos um endereço com rota template `{controller}/{action}`, o framework vai procurar uma classe que herda de `Controller`, cujo nome é `{controller}Controller` (sufixo `Controller`). Achando essa classe, irá procurar e executar um método público cujo nome é `{action}`.
 
-## Melhorando o código do controlador
+## Finalizando a adequação ao padrão MVC
 
-Renomear as pastas e adequar os handlers
+Renomear as pastas, arquivos e métodos. Esse [commit](https://github.com/dpcosta/Caelum.Fn23/commit/4765dece69d18f7a3fbd91bfd0cff11fef2c96e9) representa essa mudança.
 
-Finalmente, fechar as views
+## Adequando os posts por categoria
+
+Ainda não atendemos todas as rotas que inicialmente desejávamos. Se você rodar a aplicação e tentar acessar `posts/filmes` por exemplo, vai receber uma mensagem de página não encontrada. Se debugar vai perceber que o código do método `Lista()` não está sendo executado! O que está acontecendo é que agora a regra do MVC está agindo contra nós. O que fazer em casos de exceção?
+
+O framework previu a nececessidade de sobreescrevermos a regra de roteamento padrão para **exceções**. Nesse caso o que vamos fazer é usar um recurso chamado **attribute**. 
+
+## Criando uma página inicial
+
+## E agora?
 
