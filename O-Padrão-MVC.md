@@ -177,7 +177,14 @@ E como colocar o MVC da MS em nossa aplicação?
 
 ## Implementando o MVC
 
-Instalar o pacote
+### Instalação do MVC através de um gerenciador de pacotes
+Primeira coisa que devemos fazer para usar o MVC em nossa app é instalar sua biblioteca. Antigamente isso foi era feito manualmente pelos desenvolvedores. Eles faziam o download das DLLs necessárias e vinculavam referências em seus projetos. O problema dessa abordagem é que quando precisassem instalar/publicar essa aplicação em outra máquina o processo manual deveria se repetir, causando perda de tempo, possíveis falhas e uso de versões diferentes. Isso sem contar com as tarefas de configuração, remoção e atualização dessas bibliotecas. Os problemas associados a esse processo ficou amplamente conhecido como "inferno da dependência" ou, no caso de sistemas Microsoft, [DLL Hell](https://en.wikipedia.org/wiki/DLL_Hell).
+
+A solução encontrada foi automatizar o gerenciamento dos pacotes que a aplicação era dependente. Surgiram os gerenciadores de pacotes. Estes mantém um repositório com as informações de cada pacote (suas dependências, histórico de versões e arquivos para download). Existe um repositório remoto e cada máquina que utiliza o gerenciador de pacotes mantém um repositório local em sua máquina.
+
+A partir do VS 2010, a Microsoft passou a adotar e recomendar o uso do **NuGet Package Manager** e assim ele se tornou o gerenciador de pacotes "oficial" nas aplicações .NET. Seu repositório remoto fica localizado no endereço [nuget.org](http://nuget.org). Lá você encontra as informações acima mencionadas para cada pacote. Quando você criar uma biblioteca que deseje tornar pública, deve publicá-la nesse repositório.
+
+A instalação do MVC através do NuGet é bastante simples. No VS clique em 
 
 Configurar o roteamento
 
