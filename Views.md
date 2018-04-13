@@ -192,4 +192,11 @@ Repare que o VS não reconhece `ViewBag`. O problema que está acontecendo é po
 </configuration>
 ```
 
+> ### ATENÇÃO!
+>
+> Repare que agora temos 2 arquivos `Web.config`! Um para a configuração da aplicação como um todo. Outro para a configuração das views. É comum haver erros em sua aplicação porque está colocando a configuração de uma coisa em outra. Portanto, fique atento ao mexer nesses arquivos!
+
+Por fim coloco o mesmo código de carregamento de arquivo no final do método `Lista()`, mudando seu retorno para string. Vamos testar!
+
+Ops, não era isso o que eu queria! O foreach não está sendo executado. Porquê?
 
