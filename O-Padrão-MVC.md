@@ -207,7 +207,15 @@ protected void Application_Start(object sender, EventArgs e)
 }
 ```
 
-Agora o MVC irá assumir o controle do roteamento através de uma classe `MvcHandler`, que implementa a interface `IHttpHandler` (assim como nós fizemos, lembra?). Quando a aplicação for executada o MVC, através do método `ProcessRequest()`, vai procurar uma determinada regra para dar tratamento às requisições. Que regra é essa? Vamos vê-la agora ao executar a aplicação. 
+Agora o MVC irá assumir o controle do roteamento através de uma classe `MvcHandler`, que implementa a interface `IHttpHandler` (assim como nós fizemos, lembra?). Quando a aplicação for executada o MVC, através do método `ProcessRequest()`, vai procurar uma determinada regra para dar tratamento às requisições. Que regra é essa? Vamos vê-la agora ao executar a aplicação em modo debug.
+
+Coloco um breakpoint aqui no começo do meu método `ProcessRequest()`. E quando coloco a rota `posts/filmes` (ou qualquer outra que estava funcionando) não acontece nada. Ou melhor, ocorre uma mensagem de recurso inexistente. Reparem que o código onde coloquei o breakpoint nem foi executado!
+
+Quero chegar naquele código! Como? Usando a regra de roteamento padrão do MVC. Qual? Como eu sei a regra do framework MVC vou fazer umas mudanças no meu código para demonstrar, e depois explicitamos a regra, ok?
+
+As mudanças serão:
+
+- 
 
 Renomear as pastas e adequar os handlers
 
