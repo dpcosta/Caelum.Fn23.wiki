@@ -246,3 +246,38 @@ Repare em duas coisas:
 Vamos fazer essas duas modificações (criar uma pasta chamada `Posts` embaixo de `Views` e remover a extensão `cshtml`)! Mas ao testar novamente a aplicação, outro erro aparece. Só que agora um erro que indica que o foreach está sendo executado! Uhú! Não se esqueça: novos erros são indicação de progresso!
 
 O erro está dizendo que `ViewBag` não foi inicializado. Ué, mas nós não criamos? Hmmm, na verdade não. Olha só. O ViewBag que usamos é da classe `Controller` e o ViewBag que está sendo usado na view é da instância que construímos. Temos que transferir o ViewBag de um pro outro. Isso já é realizado pelo método `View()`, disponível na classe `Controller`. Então vamos usá-lo!!
+
+O código final do método `Lista()` fica assim:
+
+```csharp
+[Route("posts/{categoria?}")]
+public ViewResult Lista(string categoria)
+{
+	var lista = new List<Post>
+		{
+			new Post{ Id=1, Titulo="007 - O Espião que me amava", Categoria="Filmes"},
+			new Post{ Id=2, Titulo="Cassino Royale", Categoria="Filmes"},
+			new Post{ Id=3, Titulo="Inferno", Categoria="Livros"},
+			new Post{ Id=4, Titulo="Fear of the Dark", Categoria="Músicas"},
+			new Post{ Id=5, Titulo="Ciranda, Cirandinha", Categoria="Músicas"},
+		};
+	if (!string.IsNullOrEmpty(categoria))
+	{
+		//filtra por categoria
+		lista = lista.Where(p => p.Categoria.ToUpper() == categoria.ToUpper()).ToList();
+	}
+
+	ViewBag.Posts = lista;
+	return View("lista");
+}
+```
+
+Agora já funciona a view! Mas está mostrando uma lista com textos fixos. É porque precisamos usar `@` também nas tags `<li>` assim:
+
+```html
+<li>@post.Titulo - @post.Categoria</li>
+```
+
+## Conclusão
+
+Concluímos a introdução ao padrão MVC.
